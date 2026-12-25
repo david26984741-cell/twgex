@@ -49,9 +49,10 @@ SYMBOLS = [("TXO", "calendar_tw.txt", 8), ("SPX", "calendar_us.txt", -5),
            ("SPY", "calendar_us.txt", -5), ("QQQ", "calendar_us.txt", -5)]
 
 # 不用自己監看的標的：照常把狀態印出來，但不讓它害這次執行失敗。
-# 機制留著——日後要暫停某個標的，把它加進來就好；現在沒有這種標的。
+# 恢復某個標的時，要連同 daily.yml 的預設 SYMS 一起改，否則只恢復一半。
 # （ES 是由 SPX 換算出來的分頁，本來就沒有自己的資料夾，不列在 SYMBOLS 裡。）
-PAUSED = {}
+_US_PAUSED = "Cboe 來源中斷，2026/12/25 起暫停，等替代來源"
+PAUSED = {"SPX": _US_PAUSED, "SPY": _US_PAUSED, "QQQ": _US_PAUSED}
 
 # 要盯的排程。連續兩次「排程觸發」的執行都失敗才算數——手動 dispatch 不列入，
 # 那些多半是在試東西（2026/09/08 我自己就連按了四次失敗的），列進來會誤報。

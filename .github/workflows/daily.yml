@@ -28,7 +28,7 @@ on:
       symbols:
         # 2026/08/30 踩過：以為留空只會跑台指，結果跑了全部四檔，
         # 撞上「等 CBOE 未平倉」那一步，週六空轉了 17 分鐘才被取消。
-        description: '要更新的標的。留空 = 全部四檔（TXO SPX SPY QQQ）；只要台指請填 TXO'
+        description: '要更新的標的。留空 = 只跑 TXO（美股三檔 2026/12/25 起暫停）；要測美股請明確填 SPX SPY QQQ'
         required: false
         default: ''
       oi_source:
@@ -63,17 +63,20 @@ jobs:
       - name: 決定要跑哪些標的
         id: pick
         run: |
-          # **排程一律跑全部四檔，不再依「哪一班」分流。**
+          # **排程兩班跑同一組標的，不再依「哪一班」分流。**
           # 2026/08/27 那輪（#18）就是栽在分流：cron 明明是美股那班，卻掉進台指分支，
           # 美股整晚沒更新。改用 UTC 時刻判斷也只是把猜測換一種寫法。
-          # 現在乾脆不猜——兩班都跑全部，讓各自的新舊判斷去決定要不要寫：
+          # 現在乾脆不猜——兩班都跑同一組，讓各自的新舊判斷去決定要不要寫：
           #   build.py 抓到比現有舊的日期只寫歷史檔、不動 latest.json；
           #   提交那步沒有變動就跳過。
           # 所以「多跑一次」永遠是安全的，而且下午那班天然變成早上那班的補跑。
           if [ -n "${{ github.event.inputs.symbols }}" ]; then
             SYMS="${{ github.event.inputs.symbols }}"
           else
-            SYMS="TXO SPX SPY QQQ"
+            # 【2026/12/25 暫停美股三檔】Cboe 兩條來源都斷了（CDN 檔 403、報價頁改版），
+            # 資料停在 11/18，每一班都失敗寄信。找到替代來源後改回 "TXO SPX SPY QQQ"，
+            # 並把 tools/watchdog.py 的 PAUSED 清空（兩處要一起改）。
+            SYMS="TXO"
           fi
           # 未平倉來源預設 OCC。排程觸發時 inputs 是空的，所以這裡要自己補預設值。
           SRC="${{ github.event.inputs.oi_source }}"

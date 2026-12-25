@@ -70,6 +70,12 @@ gh repo create twopt-gexmap --private --source=. --push
 
 ## 自動更新
 
+> **美股三檔（SPX／SPY／QQQ，連同由 SPX 換算的 ES）2026/12/25 起暫停自動更新**，資料停在 2026/11/18。
+> Cboe 的 CDN 檔對 GitHub Actions 回 403，備援的報價頁改版後找不到內嵌的選擇權鏈。
+> 排程與留空的手動執行現在只跑 TXO；看門狗照常列出美股的狀態但不報警。
+> 恢復時兩處要一起改：`daily.yml` 的預設 `SYMS`、`tools/watchdog.py` 的 `PAUSED`。
+> 下面關於美股排程的說明是暫停前的設計，留著供恢復時參考。
+
 `.github/workflows/daily.yml` 的排程（時間都是台北時間，cron 寫死 UTC，所以全年固定）：
 
 | 台北時間 | 標的 | 備註 |
